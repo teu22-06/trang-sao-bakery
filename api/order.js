@@ -11,8 +11,16 @@ module.exports = async function handler(req, res) {
       if (typeof input[key] !== 'string' || input[key].length > 5000) return res.status(400).json({ok:false});
       payload[key] = input[key];
     }
-    const response = await fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload), signal:AbortSignal.timeout(20000)});
-    if (!response.ok || (await response.text()).trim() !== 'OK') throw new Error('Unconfirmed write');
+    const response = await fetch(SCRIPT_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload), signal:AbortSignal.timeout(45000)});
+    const text = (await response.text()).trim();
+    let data;
+    try { data = JSON.parse(text); } catch (_) {}
+    if (!response.ok || !(text === 'OK' || data?.ok === true || data?.status === 'success' || data?.result === 'success')) {
+      const denied = response.status === 401 || response.status === 403 || /accounts\.google\.com|Sign in|Authorization is required/i.test(text);
+      return res.status(502).json({ok:false,error:denied
+        ? 'Google chưa cho phép nhận đơn. Vui lòng liên hệ tiệm để kiểm tra quyền triển khai Apps Script.'
+        : 'Google chưa xác nhận ghi đơn vào bảng. Vui lòng liên hệ tiệm trước khi gửi lại để tránh trùng đơn.'});
+    }
     return res.status(200).json({ok:true});
   } catch (_) {
     return res.status(502).json({ok:false,error:'Chưa xác nhận lưu đơn. Vui lòng liên hệ tiệm trước khi gửi lại để tránh trùng đơn.'});

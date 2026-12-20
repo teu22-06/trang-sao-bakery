@@ -367,12 +367,12 @@
             })
             .then(async response => {
                 const result = await response.json();
-                if (!response.ok || result.ok !== true) throw new Error('Order not confirmed');
+                if (!response.ok || result.ok !== true) throw new Error(result.error || 'Chưa xác nhận lưu đơn. Vui lòng liên hệ tiệm trước khi gửi lại.');
                 document.getElementById('orderFormWrap').style.display = 'none';
                 document.getElementById('successMsg').style.display = 'block';
             })
-            .catch(() => {
-                alert('Chưa xác nhận lưu đơn. Vui lòng liên hệ tiệm qua Threads trước khi gửi lại để tránh trùng đơn.');
+            .catch(error => {
+                alert(error.message === 'Failed to fetch' ? 'Không kết nối được máy chủ. Vui lòng kiểm tra mạng và liên hệ tiệm trước khi gửi lại.' : error.message);
                 btn.innerText = 'GỬI ĐƠN HÀNG NGAY ✦';
                 btn.disabled = false;
             });
