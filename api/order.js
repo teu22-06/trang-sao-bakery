@@ -1,4 +1,4 @@
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyQKPW9JW7gqs0jwkx2o9SfWrN0yM2Wwqd5vTpPKczKckyoEZkSwlQK1GJc-s3Mzrp3/exec';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyvKHwyadwkJGZ-6EshBY0qom_3ooYJ8JgXhHMYY4mmO0SREfL0WEtyP7r8Zaocj1P36A/exec';
 module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ok:false});
