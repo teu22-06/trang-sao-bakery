@@ -353,26 +353,24 @@
                 timestamp: new Date().toLocaleString('vi-VN')
             };
 
-            fetch(SCRIPT_URL, {
+            fetch('/api/order', {
                 method: 'POST',
-                mode: 'no-cors',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-            .then(() => {
+            .then(async response => {
+                const result = await response.json();
+                if (!response.ok || result.ok !== true) throw new Error('Order not confirmed');
                 document.getElementById('orderFormWrap').style.display = 'none';
                 document.getElementById('successMsg').style.display = 'block';
             })
             .catch(() => {
-                // no-cors luôn resolve, fallback vẫn hiện success
-                document.getElementById('orderFormWrap').style.display = 'none';
-                document.getElementById('successMsg').style.display = 'block';
+                alert('Chưa xác nhận lưu đơn. Vui lòng liên hệ tiệm qua Threads trước khi gửi lại để tránh trùng đơn.');
+                btn.innerText = 'GỬI ĐƠN HÀNG NGAY ✦';
+                btn.disabled = false;
             });
         }
 
-        // ===== CẤU HÌNH GOOGLE APPS SCRIPT =====
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyg80bGkHsqsTwP_Y74hkauShJXPX0CE03uVi4rXXz4jgcp68fQpGWfAxrzsU0xahSkdw/exec";
-        // ========================================
 
         function quickOrder(id) {
             if (!cart[id]) { cart[id] = 1; }
