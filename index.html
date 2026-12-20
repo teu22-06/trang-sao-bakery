@@ -283,13 +283,14 @@
                     </div>
                     <div class="product-info">
                         <h3>${p.name}</h3>
-                        <div class="price-tag">${p.price ? p.price.toLocaleString('vi-VN') + "đ / " + p.unit : "Liên hệ báo giá"}</div>
-                        <p class="desc-text">${p.desc}</p>
-                        <div class="qty-wrapper">
-                            <button class="qty-btn" onclick="updateQty(${p.id}, -1)">−</button>
-                            <span class="qty-num" id="num-${p.id}">0</span>
-                            <button class="qty-btn" onclick="updateQty(${p.id}, +1)">+</button>
+                        ${p.unit === 'kg' ? `
+                        <div class="weight-options">
+                            <div class="weight-option"><span><strong>${(p.price / 10 + 5000).toLocaleString('vi-VN')}đ</strong> / 100g</span><div class="weight-controls"><button class="qty-btn" aria-label="Giảm 100g ${p.name}" onclick="updateQty('${p.id}_100', -1)">−</button><span id="num-${p.id}_100">0</span><button class="qty-btn" aria-label="Thêm 100g ${p.name}" onclick="updateQty('${p.id}_100', 1)">+</button></div></div>
+                            <div class="weight-option"><span><strong>${(p.price / 2).toLocaleString('vi-VN')}đ</strong> / 500g</span><div class="weight-controls"><button class="qty-btn" aria-label="Giảm 500g ${p.name}" onclick="updateQty('${p.id}_500', -1)">−</button><span id="num-${p.id}_500">0</span><button class="qty-btn" aria-label="Thêm 500g ${p.name}" onclick="updateQty('${p.id}_500', 1)">+</button></div></div>
                         </div>
+                        <p class="weight-note">Chọn số phần 100g hoặc 500g. Giá tính riêng theo từng phần.</p>
+                        ` : `<div class="price-tag">${p.price.toLocaleString('vi-VN')}đ / ${p.unit}</div><div class="qty-wrapper"><button class="qty-btn" onclick="updateQty(${p.id}, -1)">−</button><span class="qty-num" id="num-${p.id}">${quantityLabel(p, 0)}</span><button class="qty-btn" onclick="updateQty(${p.id}, 1)">+</button></div>`}
+                        <p class="desc-text">${p.desc}</p>
                         <button class="btn-quick-order" onclick="quickOrder(${p.id})">🛒 Đặt Hàng Ngay</button>
                     </div>
                 `;
@@ -297,11 +298,17 @@
             });
         }
 
+        function cartProduct(key) {
+            const [id, weight] = String(key).split('_');
+            const p = products.find(p => p.id == id);
+            return weight ? {...p, name: p.name + ' (' + weight + 'g)', unit: 'phần', price: weight === '100' ? p.price / 10 + 5000 : p.price / 2} : p;
+        }
+        function quantityLabel(p, quantity) { return quantity + ' ' + p.unit; }
+        function lineTotal(p, quantity) { return p.price * quantity; }
         function updateQty(id, change) {
-            const cur = cart[id] || 0;
-            const nw = Math.max(0, cur + change);
-            if (nw === 0) delete cart[id]; else cart[id] = nw;
-            document.getElementById('num-' + id).innerText = nw;
+            const quantity = Math.max(0, (cart[id] || 0) + change);
+            if (quantity) cart[id] = quantity; else delete cart[id];
+            document.getElementById('num-' + id).innerText = quantity;
             updateCartUI();
         }
 
@@ -315,9 +322,9 @@
             }
             let html = '', total = 0;
             keys.forEach(id => {
-                const p = products.find(x => x.id == id);
-                const sub = p.price * cart[id];
-                html += `<div class="cart-item-line"><span>${p.name} × ${cart[id]} ${p.unit}</span><span>${sub.toLocaleString('vi-VN')}đ</span></div>`;
+                const p = cartProduct(id);
+                const sub = lineTotal(p, cart[id]);
+                html += `<div class="cart-item-line"><span>${p.name} · ${quantityLabel(p, cart[id])}</span><span>${sub.toLocaleString('vi-VN')}đ</span></div>`;
                 total += sub;
             });
             cartDiv.innerHTML = html;
@@ -337,9 +344,9 @@
             let orderItems = '';
             let total = 0;
             for (let id in cart) {
-                const p = products.find(x => x.id == id);
-                orderItems += p.name + ' x' + cart[id] + ' ' + p.unit + ' | ';
-                total += p.price * cart[id];
+                const p = cartProduct(id);
+                orderItems += p.name + ' · ' + quantityLabel(p, cart[id]) + ' | ';
+                total += lineTotal(p, cart[id]);
             }
 
             const payload = {
@@ -373,6 +380,8 @@
 
 
         function quickOrder(id) {
+            const product = products.find(p => p.id == id);
+            if (product.unit === 'kg') id = id + '_100';
             if (!cart[id]) { cart[id] = 1; }
             document.getElementById('num-' + id).innerText = cart[id];
             updateCartUI();
@@ -414,5 +423,7 @@
 .order-wrapper .success-msg,.order-wrapper .success-msg span{font-family:inherit!important;font-size:18px!important;line-height:1.6}
 @media(max-width:600px){.order-wrapper{padding:28px 20px}.order-wrapper .section-title{font-size:27px}.order-wrapper .form-grid{grid-template-columns:minmax(0,1fr)}.order-wrapper .cart-mini{padding:18px}}
 </style>
+<style>.qty-num{width:auto;min-width:62px;white-space:nowrap}.half-price{color:#63492f;font-size:16px;font-weight:600;margin:-4px 0 10px}.weight-note{font-size:13px;line-height:1.6;color:#635447;padding:0 12px;margin-bottom:12px}</style>
+<style>.weight-options{margin:14px 8px}.weight-option{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee5d7;font-size:16px;color:#63492f}.weight-controls{display:flex;gap:12px}.selected-weight{font-size:15px;margin:12px 0}.weight-note{margin:8px 0}.weight-option strong{font-weight:600}</style>
 </body>
 </html>
