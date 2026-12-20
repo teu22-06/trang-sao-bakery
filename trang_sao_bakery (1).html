@@ -288,7 +288,7 @@
                             <div class="weight-option"><span><strong>${(p.price / 10 + 5000).toLocaleString('vi-VN')}đ</strong> / 100g</span><div class="weight-controls"><button class="qty-btn" aria-label="Giảm 100g ${p.name}" onclick="updateQty('${p.id}_100', -1)">−</button><span id="num-${p.id}_100">0</span><button class="qty-btn" aria-label="Thêm 100g ${p.name}" onclick="updateQty('${p.id}_100', 1)">+</button></div></div>
                             <div class="weight-option"><span><strong>${(p.price / 2).toLocaleString('vi-VN')}đ</strong> / 500g</span><div class="weight-controls"><button class="qty-btn" aria-label="Giảm 500g ${p.name}" onclick="updateQty('${p.id}_500', -1)">−</button><span id="num-${p.id}_500">0</span><button class="qty-btn" aria-label="Thêm 500g ${p.name}" onclick="updateQty('${p.id}_500', 1)">+</button></div></div>
                         </div>
-                        <p class="weight-note">Chọn số phần 100g hoặc 500g. Giá tính riêng theo từng phần.</p>
+
                         ` : `<div class="price-tag">${p.price.toLocaleString('vi-VN')}đ / ${p.unit}</div><div class="qty-wrapper"><button class="qty-btn" onclick="updateQty(${p.id}, -1)">−</button><span class="qty-num" id="num-${p.id}">${quantityLabel(p, 0)}</span><button class="qty-btn" onclick="updateQty(${p.id}, 1)">+</button></div>`}
                         <p class="desc-text">${p.desc}</p>
                         <button class="btn-quick-order" onclick="quickOrder(${p.id})">🛒 Đặt Hàng Ngay</button>
